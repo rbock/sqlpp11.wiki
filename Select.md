@@ -46,6 +46,55 @@ Ok, so the variable row is an object that represents a single result row. You re
 
 # The Select Statement
 ## Select Flags And Columns
+The `select` method takes zero or more select-flag arguments and one or more named expression arguments.
+The following flags are currently supported:
+
+* sqlpp::all
+* sqlpp::distinct
+
+Named expressions are expressions with a name. No surprise there. But what kind of expressions have a name? Table columns, for instance. In our example, that would be `foo.id`, `foo.name` and `foo.hasFun`. Most [function](Functions) calls also result in named expressions, like `count(foo.id)`.
+
+So what about unnamed expressions? Results of binary operators like `(foo.id + 17) * 4` have no name. But you can give them a name using the `as(alias)` method. The easiest way is to use a named expression as alias, for instance `((foo.id + 17) * 4).as(foo.id)`, e.g.
+
+```C++
+for (const auto& row : db.run(select(sqlpp::distinct, ((foo.id + 17) * 4).as(foo.id)).from(tab)))
+{
+   std::cout << row.id << std::endl;
+}
+```
+
+Another option is to define an alias like this:
+
+```C++
+SQLPP_ALIAS_PROVIDER_GENERATOR(total);
+for (const auto& row : db.run(select(sum(id).as(total)).as(foo.id)).from(tab)))
+{
+   std::cout << row.total << std::endl;
+}
+```
+Using aliases also comes in handy when you join tables and have several columns of the same name, because no two named expressions in a select must have the same name. So if you want to do something like 
+
+```C++
+select(foo.id, bar.id); // compile error
+```
+
+One of the columns needs an alias (or you use blocks as shown below).
+```C++
+SQLPP_ALIAS_PROVIDER_GENERATOR(barId);
+select(foo.id, bar.id.as(barId));
+```
+### Select All Columns
+Something like `SELECT * from foo` is used pretty often in SQL. sqlpp11 offers something similar:
+
+```C++
+select(all_of(foo));
+select(foo);
+```
+
+Both versions result in completely identical select-objects. I prefer the first version, because its just a few characters more and it shows the intent much clearer.
+
+### Blocks
+
 ## From
 ## Where
 ## Group By
