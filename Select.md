@@ -83,6 +83,21 @@ One of the columns needs an alias (or you use multi-columns as shown below).
 SQLPP_ALIAS_PROVIDER_GENERATOR(barId);
 select(foo.id, bar.id.as(barId));
 ```
+
+### Sub-Select
+A select statement with one column also is named expression. This means you can use one select as a sub-select column of another select. For example:
+```
+for (const auto& row : db.run(
+               select(all_of(foo),
+                      select(sum(bar.value)).from(bar).where(bar.id > foo.id))
+              .from(foo)))
+{
+    int x = row.id;
+    int a = row.sum;
+  }
+```
+The name of the sub select is the name of the one column. If required, you can rename it using `as()`, as usual.
+
 ### Select All Columns
 Something like `SELECT * from foo` is used pretty often in SQL. sqlpp11 offers something similar:
 
