@@ -128,6 +128,47 @@ That might not be the most creative example in the world, but it shows how to us
 In the result rows, the multi-columns are accessed by their name. Their members in turn are accessed by their names.
 
 ## From
+The `from` method expects one or more arguments. The following subsections expand on the types of valid arguments:
+* tables
+* tables with an alias (via the `as` method)
+* sub-selects with an alias
+* joins
+
+### Tables
+This is the most simple case.
+```C++
+select(all_of(foo)).from(foo);
+```
+
+### Aliased Tables
+Table aliases are useful in self-joins. 
+```C++
+SQLPP_ALIAS_PROVIDER_GENERATOR(left);
+SQLPP_ALIAS_PROVIDER_GENERATOR(right);
+auto l = foo.as(left);
+auto r = foo.as(right);
+select(all_of(l)).from(l, r); // this is an implicit join
+```
+Aliased tables might also be used to increase the readability of generated SQL code, for instance if you have very long table names.
+
+### Aliased Sub-Select
+A select can be used as a pseudo table in another select. You just have to give it a name.
+```C++
+SQLPP_ALIAS_PROVIDER_GENERATOR(sub);
+auto sub_select = select(all_of(foo)).from(foo).as(sub);
+```
+The variable `sub_select` can be used as a table now.
+
+### Joins
+You can join two tables like this:
+```C++
+foo.join(bar).on(foo.id = bar.foo);
+```
+If you want to join more tables, you can chain joins.
+```C++
+foo.join(bar).on(foo.id = bar.foo).left_outer_join(baz).on(bar.id = baz.ref);
+```
+_Hint_: Omitting the call to `on` will result in mildly horrible error messages...
 
 ## Where
 ## Group By
