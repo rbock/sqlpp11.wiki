@@ -171,6 +171,11 @@ foo.join(bar).on(foo.id = bar.foo).left_outer_join(baz).on(bar.id = baz.ref);
 _Hint_: Omitting the call to `on` will result in mildly horrible error messages...
 
 ## Where
+The where condition can be set via the `where` method, which takes a boolean expression argument, for instance:
+```C++
+select(all_of(foo)).from(foo).where(foo.id != 17 and foo.name.like("%cake");
+```
+
 ## Group By
 ## Having
 ## Order By
