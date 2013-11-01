@@ -177,14 +177,59 @@ select(all_of(foo)).from(foo).where(foo.id != 17 and foo.name.like("%cake");
 ```
 
 ## Group By
+The method `group_by` takes one or more expression arguments, for instance:
+```C++
+select(all_of(foo)).from(foo).group_by(foo.name);
+```
+
 ## Having
+The having condition can be set via the `having` method, just like the `where` method.
+
 ## Order By
-## Limit
-## Offset
+The `order_by` method takes one of more order expression, which are normal expression adorned with `.asc()` or `.desc()`, e.g.
+```C++
+select(all_of(foo)).from(foo).order_by(foo.name.asc());
+```
+
+## Limit And Offset
+The methods `limit` and `offset` take a size_t argument, for instance:
+```C++
+select(all_of(foo)).from(foo).limit(10).offset(20);
+```
 
 # Running The Statement
-Includes compile time check if this query is valid for the connection object.
+OK, so now we know how to create a select statement. But the statement does not really do anything unless we hand it over to the database. There are two equivalent ways to do that:
+```C++
+db.run(select(all_of(foo)).from(foo));
+select(all_of(foo)).from(foo).run(db);
+```
+The former actually calls the latter. Both calls return a result object. Again, the type is pretty complex, so you would normally want to use `auto`:
+
+```C++
+auto result = db.run(select(all_of(foo)).from(foo));
+```
 
 # Accessing The Results
+The `result` object created by running a `select` query is a container of result rows.
+
 ## Range-based For Loops
+Not surprisingly, you can iterate over the rows using a range-based for-loop like this:
+```C++
+for (const auto& row : db.run(select(all_of(foo)).from(foo)))
+{
+   std::cerr << row.id << std::endl;
+   std::cerr << row.name << std::endl;
+}
+```
+Lovely, isn't it? The row objects have types specifically tailored for the select query you wrote. You can access their member by name, and these members have the expected type.
+
 ## Function-based Access
+If for some reason, you don't want to use range-based for-loops, you can use `front()` and `pop()` on the result, like this:
+```C++
+while(!result.empty())
+{
+   const auto& row = result.front();
+   std::cerr << row.id << std::endl;
+   std::cerr << row.name << std::endl;
+   result.pop();
+}
