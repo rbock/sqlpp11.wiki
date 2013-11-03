@@ -1,0 +1,69 @@
+# Introduction
+_This page explains [dynamic](StaticAndDynamic) select statements. Before studying this page, you should read about [static select statements](Select)._
+
+If you know the exact structure of your queries at compile time, statically constructed select statements are perfect. But if the structure depends on runtime information like user input, you will need dynamic select statements. Depending on your needs, you can choose the required dosage.
+
+# A Basic Example
+So let us construct select query with a dynamic part
+```C++
+auto s = dynamic_select(db, all_of(foo)).from(foo).dynamic_where();
+if (runtimeQuery.id)
+   s.add_where(foo.id == runtimeQuery.id);
+if (!runtimeQuery.name.empty())
+   s.add_where(foo.name == runtimeQuery.name);
+```
+Admittedly, a rather lame example (please suggest nicer ones), but anyway, this is what's happening:
+```C++
+dynamic_select(db, ...)
+```
+This initializes a dynamic select. One major difference between `dynamic_select` and `select` is the first argument of `dynamic_select`: a database connection. This is used to evaluate the dynamic parts of the query as they are added.
+
+```C++
+.dynamic_where();
+...
+s.add_where(foo.name == runtimeQuery.name);
+s.add_where(foo.id == runtimeQuery.id);
+```
+The first part creates a new select object that accepts a dynamically constructed where expression. In this case the user can determine whether to search for a certain name or a certain id, or neither or both.
+
+# Dynamic Select
+## Dynamic Columns
+If the (some) selected columns are not known at compile time, you can do something like this:
+```C++
+auto s = dynamic_select(db, foo.id).dynamic_columns().from(foo);
+if (someCondition)
+  s.add_column(foo.name);
+if (someOtherCondition)
+  s.add_column(foo.hasFun);
+```
+In this example, the column id is always selected. The other two columns may or may not be selected. This is determined at runtime. This impacts the way the results are accessed because the type of the result row is not known at the same level of detail as in the static case. The dynamic fields can be accessed via name lookup like in a map:
+```C++
+for (const auto& row : db.run(s))
+{
+   long id = row.id;
+   if (someCondition)
+     std::string name = row["name"];
+   if (someOtherCondition)
+     std::string hasFun = row["hasFun"];
+}
+```
+This also shows another difference. Dynamic fields are of text type. It would be possible to add conversion methods for other types as well, but this has not been coded yet. Please let me know you wishes.
+
+## Dynamic From
+In principle, the compiler could verify whether a static select has a sufficient from to support all other aspects of the query. This is planned for the not too far away future.
+
+With a dynamic from, the compile cannot know which tables are going into the `from()`. So such checks would be impossible. But, well, sometimes you just don't know which tables are required for the select the user asks for.
+```C++
+auto s = dynamic_select(db, all_of(foo)).dynamic_from().dynamic_where();
+if (someCondition)
+  s.add_from(foo);
+if (someOtherCondition)
+  s.add_from(bar);
+```
+In this example, the user may want to include foo and or bar into the query.
+
+## Dynamic Where
+As shown in other examples, the where condition can be constructed dynamically using the methods `dynamic_where()` and `add_where()`. The former prepares the select to accept dynamic where conditions, the latter adds a condition. Several calls to add_where will be combined into one condition by `and`.
+
+## Dynamic Having, Group By, OrderBy, Limit and Offset
+Similar to the dynamic where, you can use `dynamic_having`, `dynamic_group_by`, `dynamic_order_by`, `dynamic_limit` and `dynamic_offset` to prepare the select statement to accept certain dynamic aspects. Using `add_having`, `add_group_by`, `add_order_by`, `set_limit` and `set_offset` you can then adjust those query parts according to the runtime information.
