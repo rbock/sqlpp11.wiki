@@ -1,5 +1,5 @@
 # Introduction
-_This page explains [static](StaticAndDynamic) select statements. If you want to learn about constructing select statements at runtime, you should still read this page first and then move on to [dynamic select statements](Dynamic-Select)._
+_This page explains static select statements. If you want to learn about constructing select statements at runtime, you should still read this page first and then move on to [dynamic select statements](Dynamic-Select)._
 
 Lets assume we have a table representing
 
