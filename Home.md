@@ -18,5 +18,6 @@ The following pages will tell you how to use it:
 * [Select](wiki/Select) <- You might want to read this first as an appetizer
 * [Update](wiki/Update)
 * [Remove](wiki/Remove)
+* [Functions](wiki/Functions)
 
 
