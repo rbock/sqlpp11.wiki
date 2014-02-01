@@ -19,5 +19,4 @@ The following pages will tell you how to use it:
 * [Update](wiki/Update)
 * [Remove](wiki/Remove)
 * [Functions](wiki/Functions)
-
-
+* [Prepared Statements](wiki/Prepared-Statements)
