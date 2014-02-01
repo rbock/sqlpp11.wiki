@@ -30,7 +30,7 @@ The first part creates a new select object that accepts a dynamically constructe
 ## Dynamic Columns
 If the (some) selected columns are not known at compile time, you can do something like this:
 ```C++
-auto s = dynamic_select(db, foo.id).dynamic_columns().from(foo);
+auto s = dynamic_select(db).dynamic_columns(foo.id).from(foo);
 if (someCondition)
   s.add_column(foo.name);
 if (someOtherCondition)
