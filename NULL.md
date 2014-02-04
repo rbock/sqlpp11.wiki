@@ -92,4 +92,4 @@ INSERT INTO tab (alpha) VALUES(7);
 INSERT INTO tab (alpha) VALUES(NULL);
 ```
 
-_sqlpp11 might offer a way to specify that the call to .nit() is implied in the conversion operator, if the developer wants that. Whether that will be a per-statement or a per connection decision still has to be decided. _
+_sqlpp11 might offer a way to specify that the call to .nit() is implied in the conversion operator, if the developer wants that. Whether that will be a per-statement or a per connection decision still has to be decided._
