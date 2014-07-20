@@ -15,18 +15,54 @@ a = 7
 a IS NULL
 ```
 
-# The Usual SQL Behaviour
-You can have the SQL NULL feeling with sqlpp11. If you want to. Like this
+# Obtaining potential NULL values from a select
+First of all, each result column has a `.is_null()` method. So you can check whether a value is NULL. That is the easy part.
+
+But then there are several schools of thought, when it comes to interpreting potential NULL values returned from a select statement, e.g.
+
+   * Accessing the value of NULL should be prevented by `assert`
+   * Accessing the value of NULL should be prevented by an exception
+   * Accessing the value of NULL should return the trivial value of the type of the column, e.g. `""` for string-like values or `0` for numbers
+
+sqlpp11 supports these through settings in the connector library or in the column types.
+
+By declaring a combination like the following in the connection class, you can control the behaviour.
 
 ```C++
-for (const auto& row : db.run(select(tab.alpha).from(tab)))
+struct _tags
 {
-   int a = row.alpha; // an assert will fail if row.alpha is NULL, similar to boost::optional
-}
+   // Do not assume that NULL represents the trivial value
+   using _null_result_is_trivial_value = std::false_type;
+
+   // Use assert instead of an exception when a NULL value is accessed
+   using _assert_result_validity = std::true_type;
+};
 ```
 
-Similarly, you can create queries like this:
+The default for both tags is `false`, meaning that an exception is thrown when a NULL value is accessed.
 
+Alternatively, you can also define a tag in the column like this:
+
+```C++
+struct _column_type
+{
+   using _can_be_null = std::true_type;
+   using _trivial_value_is_null = std::true_type;
+};
+```
+The second tag indicates that NULL is to be interpreted as the trivial value for this column.
+
+
+## Alternatives:
+One often discussed alternative would be boost::optional or (in the future) std::optional. There are two drawbacks (correct me if I am wrong, please):
+
+   * `optional` cannot be used for binding result values because it is unclear whether there already is a value to bind to
+   * `optional` requires the call of `value()` or `value_or()` which adds a lot of clutter, especially if you are in a situation where you do not need to distinguish between NULL and the trivial value.
+
+# Handling NULL in statements
+When adding potential NULL values to a statement, you have two options:
+
+## Manually
 ```C++
 auto s = dynamic_select(db, all_of(tab)).from(tab).dynamic_where();
 if (i_do_have_a_decent_value_of_alpha)
@@ -35,36 +71,8 @@ else
   s.add_where(tab.alpha.is_null());
 ```
 
-Same with insert or update:
-
-```C++
-auto i = dynamic_insert_into(db, tab).dynamic_set(tab.beta = "hello");
-if (i_do_have_a_decent_value_of_alpha)
-  s.add_set(tab.alpha = alpha);
-else
-  s.add_where(tab.alpha = sqlpp::null);
-```
-
-# Alternative behaviour
-Sometimes, there is no real need (other than technical needs in the database) to differentiate between 0 and NULL or between "" and NULL, e.g.
-
-* A column `A` is a foreign key to an auto-incremented id in another table and you know for a fact that there is no id 0. Then the database `requires` to use NULL to express that `A` does not point to anything. But the value 0 would carry the same information.
-* A column `B` represents some user input and you don't require to differentiate between the user entering and empty string or nothing at all. It might be better for database performance or storage to store NULL, but in your application you would not want to deal with this technicality in the complex way as shown above.
-
-sqlpp11 offers two methods to help you dealing with NULL values:
-
-## .nit()
-Fields have a member function `.nit()`. nit stands for **N**ULL **I**s **T**rivial.
-
-```C++
-for (const auto& row : db.run(select(tab.alpha).from(tab)))
-{
-   int a = row.alpha.nit(); // a will be 0 if row.alpha is NULL
-}
-```
-
-## tin()
-`tin()` is a free function that can be used with `std::string` and build-in types like `int` or `float` or `bool`. `tin` stands for **T**rivial **I**s **N**ULL. It is used in combination with `operator==()`, `operator!=()` and `operator=()`. These operators will behave the way they should, e.g.
+## tvin()
+`tvin()` is a free function that can be used with `std::string` and build-in types like `int` or `float` or `bool`. `tvin` stands for **T**rivial **V**alue **I**s **N**ULL. It is used in combination with `operator==()`, `operator!=()` and `operator=()`. These operators will behave the way they should, e.g.
 
 ```C++
 select(all_of(tab)).from(tab).where(tab.alpha == sqlpp::tin(a));
@@ -81,7 +89,7 @@ SELECT tab.* FROM tab WHERE alpha IS NULL;
 Similar with insert:
 
 ```C++
-insert_into(tab).set(tab.alpha = sqlpp::tin(a));
+insert_into(tab).set(tab.alpha = sqlpp::tvin(a));
 ```
 
 This will evaluate to 
@@ -92,4 +100,18 @@ INSERT INTO tab (alpha) VALUES(7);
 INSERT INTO tab (alpha) VALUES(NULL);
 ```
 
-_sqlpp11 might offer a way to specify that the call to .nit() is implied in the conversion operator, if the developer wants that. Whether that will be a per-statement or a per connection decision still has to be decided._
+_`optional` might very well replace `tvin` some day._
+
+## Using Column Type
+Like to accessing values in select results, setting values can be controlled via the column type:
+
+```C++
+struct _column_type
+{
+   using _can_be_null = std::true_type;
+   using _trivial_value_is_null = std::true_type;
+};
+```
+With this tag, you do not need to use `tvin()` for assignments. It is used automatically.
+
+The `_trivial_is_null` tag has no influence on comparison operators.
