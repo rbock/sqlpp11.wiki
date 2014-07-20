@@ -20,3 +20,4 @@ The following pages will tell you how to use it:
 * [Remove](wiki/Remove)
 * [Functions](wiki/Functions)
 * [Prepared Statements](wiki/Prepared-Statements)
+* [NULL](wiki/NULL)
