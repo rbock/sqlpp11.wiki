@@ -41,7 +41,7 @@ for (const auto& input : input_values)
 {
    prepared_insert.params.alpha = input.first;
    prepared_insert.params.cheese = input.second;
-   db.run(prepared_insert);
+   db(prepared_insert);
 }
 ```
 
