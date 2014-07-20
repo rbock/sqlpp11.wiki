@@ -1,4 +1,4 @@
-This page will tell you about how to define tables for sqlpp11, once I get around to writing it. Until then, here is an example, taken from [here](https://github.com/rbock/sqlpp11/blob/master/tests/TabSample.h):
+This page will tell you about how to define tables for sqlpp11, once I get around to writing it. Until then, here is an example, taken from [here](https://github.com/rbock/sqlpp11/blob/master/tests/Sample.h):
 
 ```C++
 namespace TabSample_
@@ -90,4 +90,4 @@ struct TabSample: sqlpp::table_base_t<
 ```
 Not too complex, I hope?
 
-Not lean enough to be fun writing though, right? A code generator (DDL -> C++) will be added soon.
+Not lean enough to be fun writing though, right? A sample code generator (DDL -> C++) written in python can be found [here](https://github.com/rbock/sqlpp11/blob/master/scripts/ddl2cpp).
