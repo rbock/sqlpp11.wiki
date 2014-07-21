@@ -108,10 +108,9 @@ Like to accessing values in select results, setting values can be controlled via
 ```C++
 struct _column_type
 {
-   using _can_be_null = std::true_type;
    using _trivial_value_is_null = std::true_type;
 };
 ```
-With this tag, you do not need to use `tvin()` for assignments. It is used automatically.
+With this tag, you do not need to use `tvin()` for operators `=`, `==`, `!=`. It is used automatically. It translates operator `!` into `IS NULL`.
 
-The `_trivial_is_null` tag has no influence on comparison operators.
+**Hint**: Please be aware that neither tvin nor _trivial_value_is_null work with parameters in prepared statements.
