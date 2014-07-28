@@ -18,39 +18,38 @@ a IS NULL
 # Obtaining potential NULL values from a select
 First of all, each result column has a `.is_null()` method. So you can check whether a value is NULL. That is the easy part.
 
-But then there are several schools of thought, when it comes to interpreting potential NULL values returned from a select statement, e.g.
+But then there are two schools of thought (that I know of), when it comes to interpreting potential NULL values returned from a select statement, e.g.
 
-   * Accessing the value of NULL should be prevented by `assert`
    * Accessing the value of NULL should be prevented by an exception
-   * Accessing the value of NULL should return the trivial value of the type of the column, e.g. `""` for string-like values or `0` for numbers
+   * Accessing the value of NULL should return the trivial value of the type of the column, e.g. `""` for string-like values or `0` for numbers. This is the default behaviour.
 
 sqlpp11 supports these through settings in the connector library or in the column types.
 
 By declaring a combination like the following in the connection class, you can control the behaviour.
 
 ```C++
-struct _tags
+class connection: public sqlpp::connection
 {
-   // Do not assume that NULL represents the trivial value
-   using _null_result_is_trivial_value = std::false_type;
-
-   // Use assert instead of an exception when a NULL value is accessed
-   using _assert_result_validity = std::true_type;
-};
+  public:
+    using _traits = ::sqlpp::make_traits<::sqlpp::no_value_t, 
+             ::sqlpp::tag::enforce_null_result_treatment
+           >;
 ```
 
-The default for both tags is `false`, meaning that an exception is thrown when a NULL value is accessed.
+If you omit the `::sqlpp::tag::enforce_null_result_treatment`, the default behaviour applies (treating NULL results as the trivial value).
 
-Alternatively, you can also define a tag in the column like this:
+You can override the setting in the column specification, for instance
 
 ```C++
-struct _column_type
+struct Alpha
 {
-   using _can_be_null = std::true_type;
-   using _trivial_value_is_null = std::true_type;
+  struct _name_t;
+  using _traits = sqlpp::make_traits<sqlpp::bigint, 
+     // ...
+     sqlpp::tag::null_is_trivial_value>;
 };
 ```
-The second tag indicates that NULL is to be interpreted as the trivial value for this column.
+This tag indicates that NULL is to be interpreted as the trivial value for this column.
 
 
 ## Alternatives:
@@ -100,17 +99,18 @@ INSERT INTO tab (alpha) VALUES(7);
 INSERT INTO tab (alpha) VALUES(NULL);
 ```
 
-_`optional` might very well replace `tvin` some day._
-
 ## Using Column Type
 Like to accessing values in select results, setting values can be controlled via the column type:
 
 ```C++
-struct _column_type
+struct Alpha
 {
-   using _trivial_value_is_null = std::true_type;
+  struct _name_t;
+  using _traits = sqlpp::make_traits<sqlpp::bigint, 
+     // ...
+     sqlpp::tag::trivial_value_is_null>;
 };
 ```
 With this tag, you do not need to use `tvin()` for operators `=`, `==`, `!=`. It is used automatically. It translates operator `!` into `IS NULL`.
 
-**Hint**: Please be aware that neither tvin nor _trivial_value_is_null work with parameters in prepared statements.
+**Hint**: Please be aware that neither tvin nor trivial_value_is_null work with parameters in prepared statements.
