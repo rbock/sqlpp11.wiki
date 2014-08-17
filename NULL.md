@@ -16,17 +16,13 @@ a IS NULL
 ```
 
 # Obtaining potential NULL values from a select
-First of all, each result column has a `.is_null()` method. So you can check whether a value is NULL. That is the easy part.
+sqlpp11 can determine whether a result field can be null, based on the columns involved and the structure of your query. If in doubt (for instance due to dynamic parts), it will assume that a field can be NULL.
 
-But then there are two schools of thought (that I know of), when it comes to interpreting potential NULL values returned from a select statement, e.g.
+You can check if a field is NULL by calling the `is_null()` method. That's easy.
 
-   * Accessing the value of NULL should be prevented by an exception
-   * Accessing the value of NULL should return the trivial value of the type of the column, e.g. `""` for string-like values or `0` for numbers. This is the default behaviour.
+When it comes to accessing the value, there are two options, though. These can be controlled by the connection class and the columns of your tables.
 
-sqlpp11 supports these through settings in the connector library or in the column types.
-
-By declaring a combination like the following in the connection class, you can control the behaviour.
-
+## Option 1: No conversion operator
 ```C++
 class connection: public sqlpp::connection
 {
@@ -35,28 +31,16 @@ class connection: public sqlpp::connection
              ::sqlpp::tag::enforce_null_result_treatment
            >;
 ```
+If this tag is used in the connection's traits and the respective column does not override it, then there is no conversion operator for fields that can be NULL. You have to access the value through the `value()` method.
+If the field is NULL, this method will throw an `sqlpp::exception`.
 
-If you omit the `::sqlpp::tag::enforce_null_result_treatment`, the default behaviour applies (treating NULL results as the trivial value).
-
-You can override the setting in the column specification, for instance
-
-```C++
-struct Alpha
-{
-  struct _name_t;
-  using _traits = sqlpp::make_traits<sqlpp::bigint, 
-     // ...
-     sqlpp::tag::null_is_trivial_value>;
-};
-```
-This tag indicates that NULL is to be interpreted as the trivial value for this column.
-
+## Option 2: Conversion operator, converting NULL to trivial value
+If the `tag::enforce_null_result_treatment` is not used in the connection class or the respective column uses `tag::enforce_null_result_treatment`, then there is a conversion operator. Both the conversion operator and the `value()` method will not throw in case of a NULL value. Instead, the will return the trivial value for the field's type, e.g. 0 for numbers or "" for texts.
 
 ## Alternatives:
-One often discussed alternative would be boost::optional or (in the future) std::optional. There are two drawbacks (correct me if I am wrong, please):
+One often discussed alternative would be boost::optional or (in the future) std::optional. There is one drawbacks (correct me if I am wrong, please):
 
-   * `optional` cannot be used for binding result values because it is unclear whether there already is a value to bind to
-   * `optional` requires the call of `value()` or `value_or()` which adds a lot of clutter, especially if you are in a situation where you do not need to distinguish between NULL and the trivial value.
+`optional` cannot be used for binding result values because it is unclear whether there already is a value to bind to.
 
 # Handling NULL in statements
 When adding potential NULL values to a statement, you have two options:
@@ -113,4 +97,4 @@ struct Alpha
 ```
 With this tag, you do not need to use `tvin()` for operators `=`, `==`, `!=`. It is used automatically. It translates operator `!` into `IS NULL`.
 
-**Hint**: Please be aware that neither tvin nor trivial_value_is_null work with parameters in prepared statements.
+**Hint**: Please be aware that trivial_value_is_null will not work with parameters in prepared statements.
