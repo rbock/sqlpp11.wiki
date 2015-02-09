@@ -58,7 +58,7 @@ else
 `tvin()` is a free function that can be used with `std::string` and build-in types like `int` or `float` or `bool`. `tvin` stands for Trivial Value Is NULL. It is used in combination with `operator==()`, `operator!=()` and `operator=()`. These operators will behave the way they should, e.g.
 
 ```C++
-select(all_of(tab)).from(tab).where(tab.alpha == sqlpp::tin(a));
+select(all_of(tab)).from(tab).where(tab.alpha == sqlpp::tvin(a));
 ```
 
 This will evaluate to 
