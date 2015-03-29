@@ -46,19 +46,15 @@ for (const auto& row : ...)
 Ok, so the variable row is an object that represents a single result row. You really want to use `auto` here, because you don't want to write down the actual type. Trust me. But the wonderful thing about the `row` object is that it has appropriately named and typed members representing the columns you selected. This is one of the utterly cool parts of this library.
 
 # The Select Statement
-## Select Flags And Columns
-The `select` method takes zero or more select-flag arguments and one or more named expression arguments.
-The following flags are currently supported:
-
-* sqlpp::all
-* sqlpp::distinct
+## Select
+The `select` method takes zero or more named expression arguments.
 
 Named expressions are expressions with a name. No surprise there. But what kind of expressions have a name? Table columns, for instance. In our example, that would be `foo.id`, `foo.name` and `foo.hasFun`. Most [function](Functions) calls also result in named expressions, like `count(foo.id)`.
 
 So what about unnamed expressions? Results of binary operators like `(foo.id + 17) * 4` have no name. But you can give them a name using the `as(alias)` method. The easiest way is to use a named expression as alias, for instance `((foo.id + 17) * 4).as(foo.id)`, e.g.
 
 ```C++
-for (const auto& row : db(select(sqlpp::distinct, ((foo.id + 17) * 4).as(foo.id)).from(tab)))
+for (const auto& row : db(select(((foo.id + 17) * 4).as(foo.id)).from(tab)))
 {
    std::cout << row.id << std::endl;
 }
@@ -84,6 +80,34 @@ One of the columns needs an alias (or you use multi-columns as shown below).
 SQLPP_ALIAS_PROVIDER(barId);
 select(foo.id, bar.id.as(barId));
 ```
+### Select Columns
+All examples above called the `select()` function with one or more arguments, but `select()` can also be called with no arguments. In that case, the selected columns have to be added afterwards
+
+```C++
+sqlpp::select().columns(foo.id, foo.name);
+```
+
+See also [dynamic select statements](Dynamic-Select).
+
+### Select Flags
+The following flags are currently supported:
+
+* sqlpp::all
+* sqlpp::distinct
+
+Flags are added via the `flags()` method:
+
+```C++
+sqlpp::select().flags(sqlpp::all).columns(foo.id, foo.name);
+```
+
+or 
+
+```C++
+select(foo.id, foo.name).flags(sqlpp::all);
+```
+
+The latter is shorter than the former, but the former is closer to SQL syntax and probably easier to read.
 
 ### Sub-Select
 A select statement with one column also is named expression. This means you can use one select as a sub-select column of another select. For example:
