@@ -21,3 +21,4 @@ The following pages will tell you how to use it:
 * [Functions](wiki/Functions)
 * [Prepared Statements](wiki/Prepared-Statements)
 * [NULL](wiki/NULL)
+* [More Features](wiki/More-Features)
