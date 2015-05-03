@@ -9,7 +9,9 @@ Offering a conditional column would therefore be nice. If the condition is true,
 I am not sure about the exact syntax yet. It might look similar to SQL's case statement.
 
 ## Dynamic or conditional joins
-As of now, you can use `dynamic_from` and then add tables to it, i.e. using an inner join with the `on` placed in the `where` clause.
+As of now, you can use `dynamic_from` and then add tables to it, i.e. using an inner join with the `on` placed in the `where` clause. There is no support for outer joins though.
+
+It would be nice to be able to do something like this:
 
 ```C++
 if (x)
