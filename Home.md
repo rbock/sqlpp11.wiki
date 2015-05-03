@@ -22,3 +22,4 @@ The following pages will tell you how to use it:
 * [Prepared Statements](wiki/Prepared-Statements)
 * [NULL](wiki/NULL)
 * [New Features](wiki/New-Features)
+* [Planned Features](wiki/Planned-Features)
