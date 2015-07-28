@@ -8,4 +8,4 @@ sqlpp11 is a library mainly for constructing queries and interpreting results. I
 
 Or you have to write your own connector. Don't worry, it is not that hard.
 
-The api is documented [here](https://github.com/rbock/sqlpp11/blob/master/database_api/api.h).
+The api is documented [here](https://github.com/rbock/sqlpp11/blob/master/connector_api/connection.h).
