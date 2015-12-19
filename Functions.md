@@ -4,8 +4,14 @@ If functions can be used as select columns, the column's name is the name of the
 
 # Member Functions
 ## in and not_in
-The methods `in()` and `not_in()` can be used are available for pretty much any expression. They take one of more value expressions. You can make the list dynamic by using container
-see also value_list
+The methods `in()` and `not_in()` can be used are available for pretty much any expression. They take zero or more value expressions. You can make the list dynamic by using container see also value_list
+
+```C++
+tab.a.in(); // not valid SQL but certainly useful for generic code, evaluates to a false expression (version 0.35 and later).
+tab.a.in(one, or_, more_, values, expressions, sub_selects);
+tab.a.in(sqlpp::value_list(some_container_of_values)); // evaluates to a false expression in case of an empty container
+```
+
 ## is_null
 ## like
 
