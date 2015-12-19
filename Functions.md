@@ -4,7 +4,7 @@ If functions can be used as select columns, the column's name is the name of the
 
 # Member Functions
 ## in and not_in
-The methods `in()` and `not_in()` can be used are available for pretty much any expression. They take zero or more value expressions. You can make the list dynamic by using container see also value_list
+The methods `in()` and `not_in()` can be used are available for pretty much any expression. They take zero or more value expressions. You can make the list dynamic by using a container of values.
 
 ```C++
 tab.a.in(); // not valid SQL but certainly useful for generic code, evaluates to a false expression (version 0.35 and later).
@@ -47,7 +47,7 @@ Just use the + operator :-)
 sqlpp11 offers a few functions that do not mimic SQL but are there to make your life easier.
 
 ## value
-The `value` function turns the argument into an unnamed SQL expression, e.g. an `int` into an `sqlpp::integral` or a `std::string` into an `sqlpp::text`. You probably need to use this function too often, because in most cases, sqlpp expressions do the conversion themselves. For instance
+The `value` function turns the argument into an unnamed SQL expression, e.g. an `int` into an `sqlpp::integral` or a `std::string` into an `sqlpp::text`. You probably don't need to use this function too often, because in most cases, sqlpp expressions do the conversion themselves. For instance
 ```C++
 tab.foo + 17
 ```
@@ -58,6 +58,9 @@ for (const auto& row : select(sqlpp::value<sqlpp::bigint>(7).as(sql::alias::a)).
    int64_t a = row.a;
 }
 ```
+
+##value_list
+`value_list` is a helper function that takes a container of values and turns it into an sqlpp11 construct that is understood by the `in()` member function of expressions, see above.
 
 ## verbatim
 sqlpp11 supports quite a few aspects of SQL. But it does certainly not cover everything, nor will it ever. So what if you need to use something that is not supported? At least for expressions there is an easy way to use unsupported features, the `verbatim()` method. It requires a template parameter to determine the SQL type and a string argument containing the expression, for instance:
