@@ -8,7 +8,8 @@ The methods `in()` and `not_in()` can be used are available for pretty much any 
 
 ```C++
 tab.a.in(); // not valid SQL but certainly useful for generic code, evaluates to a false expression (version 0.35 and later).
-tab.a.in(one, or_, more_, values, expressions, sub_selects);
+tab.a.in(x, ...); // x, ... being one or more value expressions
+tab.a.in(sub_select); // sub_select being a select expression with one result column of appropriate type.
 tab.a.in(sqlpp::value_list(some_container_of_values)); // evaluates to a false expression in case of an empty container
 ```
 
