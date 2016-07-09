@@ -248,12 +248,12 @@ for (const auto& row : db(select(all_of(foo)).from(foo)))
 Lovely, isn't it? The row objects have types specifically tailored for the select query you wrote. You can access their member by name, and these members have the expected type.
 
 ## Function-based Access
-If for some reason, you don't want to use range-based for-loops, you can use `front()` and `pop()` on the result, like this:
+If for some reason, you don't want to use range-based for-loops, you can use `front()` and `pop_front()` on the result, like this:
 ```C++
 while(!result.empty())
 {
    const auto& row = result.front();
    std::cerr << row.id << std::endl;
    std::cerr << row.name << std::endl;
-   result.pop();
+   result.pop_front();
 }
