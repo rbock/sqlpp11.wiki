@@ -153,7 +153,7 @@ That might not be the most creative example in the world, but it shows how to us
 In the result rows, the multi-columns are accessed by their name. Their members in turn are accessed by their names.
 
 ## From
-The `from` method expects one or more arguments. The following subsections expand on the types of valid arguments:
+The `from` method expects one argument. The following subsections expand on the types of valid arguments:
 * tables
 * tables with an alias (via the `as` method)
 * sub-selects with an alias
@@ -172,7 +172,7 @@ SQLPP_ALIAS_PROVIDER(left);
 SQLPP_ALIAS_PROVIDER(right);
 auto l = foo.as(left);
 auto r = foo.as(right);
-select(all_of(l)).from(l, r); // this is an implicit join
+select(all_of(l)).from(l.join(r).on(l.x == r.y));
 ```
 Aliased tables might also be used to increase the readability of generated SQL code, for instance if you have very long table names.
 
@@ -187,11 +187,11 @@ The variable `sub_select` can be used as a table now.
 ### Joins
 You can join two tables like this:
 ```C++
-foo.join(bar).on(foo.id = bar.foo);
+foo.join(bar).on(foo.id == bar.foo);
 ```
 If you want to join more tables, you can chain joins.
 ```C++
-foo.join(bar).on(foo.id = bar.foo).left_outer_join(baz).on(bar.id = baz.ref);
+foo.join(bar).on(foo.id == bar.foo).left_outer_join(baz).on(bar.id == baz.ref);
 ```
 _Hint_: Omitting the call to `on` will result in mildly horrible error messages...
 
