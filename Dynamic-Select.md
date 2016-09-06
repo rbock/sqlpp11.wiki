@@ -42,9 +42,9 @@ for (const auto& row : db.run(s))
 {
    long id = row.id;
    if (someCondition)
-     std::string name = row["name"];
+     std::string name = row.at["name"];
    if (someOtherCondition)
-     std::string hasFun = row["hasFun"];
+     std::string hasFun = row.at["hasFun"];
 }
 ```
 This also shows another difference. Dynamic fields are of text type. It would be possible to add conversion methods for other types as well, but this has not been coded yet. Please let me know you wishes.
