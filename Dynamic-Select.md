@@ -50,17 +50,17 @@ for (const auto& row : db.run(s))
 This also shows another difference. Dynamic fields are of text type. It would be possible to add conversion methods for other types as well, but this has not been coded yet. Please let me know you wishes.
 
 ## Dynamic From
-In principle, the compiler could verify whether a static select has a sufficient from to support all other aspects of the query. This is planned for the not too far away future.
+In a static query the compiler can verify whether the `from()` clause is sufficient to support all other aspects of the query.
 
-With a dynamic from, the compile cannot know which tables are going into the `from()`. So such checks would be impossible. But, well, sometimes you just don't know which tables are required for the select the user asks for.
+With a dynamic from, the compile cannot know tables that going into the `from()`. Such checks would therefore be impossible. But it allows you to add joins at runtime!
+
 ```C++
-auto s = dynamic_select(db, all_of(foo)).dynamic_from().dynamic_where();
-if (someCondition)
-  s.from.add(foo);
+auto s = dynamic_select(db, all_of(foo)).dynamic_from(foo).dynamic_where();
 if (someOtherCondition)
-  s.from.add(bar);
+  s.from.add(dynamic_join(bar).on(foo.barId == bar.id));
 ```
-In this example, the user may want to include foo and or bar into the query.
+
+In this example, the user may want to include `bar` into the query.
 
 ## Dynamic Where
 As shown in other examples, the where condition can be constructed dynamically using the methods `dynamic_where()` and `where.add()`. The former prepares the select to accept dynamic where conditions, the latter adds a condition. Several calls to add_where will be combined into one condition by `and`.
