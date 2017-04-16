@@ -92,13 +92,13 @@ Not too complex, I hope?
 
 Not lean enough to be fun writing though, right? A sample code generator (DDL -> C++) written in python can be found [here](https://github.com/rbock/sqlpp11/blob/master/scripts/ddl2cpp).
 
-##Names with reserved SQL keywords
+## Names with reserved SQL keywords
 In case the SQL entity uses a reserved keyword it is required to escape the name using the target's RDBMS rule.  For example:
 
 ```SQL
 SELECT "order" FROM orders;
 ```
-Here the column order is the same as the reserved keyword ORDER from the "ORDER BY" SQL clause.  As such in for example PostgreSQL you need to put the name in quotes.  Pay attention that the rules are RDBMS specific and that some RDBMS then consider the name case sensitive and that the select may fail to incorrect case of the entity name.  To achieve this you need to change amend the column literal as for example
+Here the column order is the same as the reserved keyword ORDER from the "ORDER BY" SQL clause.  As such in for example PostgreSQL you need to put the name in quotes.  Pay attention that the rules are RDBMS specific and that some RDBMS then consider the name case sensitive and that the select may fail due to incorrect case of the entity name.  To achieve this you need to amend the column literal. For example:
 
 ```C++
 namespace TabSample_
