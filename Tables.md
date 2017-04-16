@@ -91,3 +91,38 @@ struct TabSample: sqlpp::table_base_t<
 Not too complex, I hope?
 
 Not lean enough to be fun writing though, right? A sample code generator (DDL -> C++) written in python can be found [here](https://github.com/rbock/sqlpp11/blob/master/scripts/ddl2cpp).
+
+##Names with reserved SQL keywords
+In case the SQL entity uses a reserved keyword it is required to escape the name using the target's RDBMS rule.  For example:
+
+```SQL
+SELECT "order" FROM orders;
+```
+Here the column order is the same as the reserved keyword ORDER from the "ORDER BY" SQL clause.  As such in for example PostgreSQL you need to put the name in quotes.  Pay attention that the rules are RDBMS specific and that some RDBMS then consider the name case sensitive and that the select may fail to incorrect case of the entity name.  To achieve this you need to change amend the column literal as for example
+
+```C++
+namespace TabSample_
+{
+        struct Order
+        {
+                struct _name_t
+                {
+                        static constexpr const char* _get_name() { return "\"order\""; }
+                        template<typename T>
+                                struct _member_t
+                                {
+                                        T order;
+                                };
+                };
+                using _value_type = sqlpp::bigint;
+                struct _column_type
+                {
+                        using _must_not_insert = std::true_type;
+                        using _must_not_update = std::true_type;
+                        using _can_be_null = std::true_type;
+                        using _trivial_value_is_null = std::true_type;
+                        using _foreign_key = decltype(TabFoo::omega);
+                };
+        };
+}
+```
