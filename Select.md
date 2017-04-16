@@ -198,7 +198,7 @@ _Hint_: Omitting the call to `on` will result in mildly horrible error messages.
 ## Where
 The where condition can be set via the `where` method, which takes a boolean expression argument, for instance:
 ```C++
-select(all_of(foo)).from(foo).where(foo.id != 17 and foo.name.like("%cake");
+select(all_of(foo)).from(foo).where(foo.id != 17 and foo.name.like("%cake"));
 ```
 
 ## Group By
@@ -220,6 +220,11 @@ select(all_of(foo)).from(foo).order_by(foo.name.asc());
 The methods `limit` and `offset` take a size_t argument, for instance:
 ```C++
 select(all_of(foo)).from(foo).limit(10).offset(20);
+```
+## For Update
+The `for_update` method modifies the query with a simplified "FOR UPDATE" clause without columns.
+```C++
+select(all_of(foo)).from(foo).where(foo.id != 17).for_update(); 
 ```
 
 # Running The Statement
