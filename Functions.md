@@ -26,7 +26,7 @@ The following aggregate functions are supported
 
 For example:
 ```C++
-for (const auto& row : db.run(select(tab.name, avg(tab.value))
+for (const auto& row : db(select(tab.name, avg(tab.value))
                              .from(tab)
                              .where(tab.id > 17)
                              .group_by(tab.name)))
