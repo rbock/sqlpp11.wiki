@@ -38,7 +38,7 @@ if (someOtherCondition)
 ```
 In this example, the column id is always selected. The other two columns may or may not be selected. This is determined at runtime. This impacts the way the results are accessed because the type of the result row is not known at the same level of detail as in the static case. The dynamic fields can be accessed via name lookup like in a map:
 ```C++
-for (const auto& row : db.run(s))
+for (const auto& row : db(s))
 {
    long id = row.id;
    if (someCondition)
