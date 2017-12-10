@@ -1,5 +1,5 @@
 The detailed documentation is still missing here, but here is an example that might help if you have read about [select statements](Select).
 
 ```C++
-db.run(update(tab).set(tab.gamma = false).where(tab.alpha.in(1)));
+db(update(tab).set(tab.gamma = false).where(tab.alpha.in(1)));
 ```
