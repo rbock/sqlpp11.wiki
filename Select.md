@@ -219,7 +219,7 @@ select(all_of(foo)).from(foo).order_by(foo.name.asc());
 ## Limit And Offset
 The methods `limit` and `offset` take a size_t argument, for instance:
 ```C++
-select(all_of(foo)).from(foo).limit(10).offset(20);
+select(all_of(foo)).from(foo).limit(10u).offset(20u);
 ```
 ## For Update
 The `for_update` method modifies the query with a simplified "FOR UPDATE" clause without columns.
