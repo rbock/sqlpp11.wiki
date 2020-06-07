@@ -30,7 +30,7 @@ The first part creates a new select object that accepts a dynamically constructe
 ## Dynamic Columns
 If the (some) selected columns are not known at compile time, you can do something like this:
 ```C++
-auto s = dynamic_select(db).dynamic_columns(foo.id).from(foo);
+auto s = dynamic_select(db).dynamic_columns(foo.id).from(foo).unconditionally();
 if (someCondition)
   s.selected_columns.add(foo.name);
 if (someOtherCondition)
@@ -42,9 +42,9 @@ for (const auto& row : db(s))
 {
    long id = row.id;
    if (someCondition)
-     std::string name = row.at["name"];
+     std::string name = row.at("name");
    if (someOtherCondition)
-     std::string hasFun = row.at["hasFun"];
+     std::string hasFun = row.at("hasFun");
 }
 ```
 This also shows another difference. Dynamic fields are of text type. It would be possible to add conversion methods for other types as well, but this has not been coded yet. Please let me know you wishes.
